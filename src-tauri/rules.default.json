@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "_help": [
+    "DiskSage classification rules. Edit, save, then press 'Reload rules' in Settings.",
+    "pathRules: the deepest matching path wins. %NAME% is an environment variable, * matches within one path segment.",
+    "tier: critical | important | review | safe.",
+    "contentsOnly: the folder itself is kept, only what is inside can be cleaned.",
+    "minAgeDays: the rule only applies to files not modified for that many days.",
+    "soft: a default for user folders; the age, size and dev-junk checks can still refine it.",
+    "System folders stay undeletable no matter what this file says: that list is compiled into the app."
+  ],
+  "thresholds": {
+    "recentDays": 30,
+    "largeFileMb": 500,
+    "staleDays": 180,
+    "devInactiveDays": 90,
+    "oldLogDays": 30,
+    "oldInstallerDays": 30
+  },
+  "pathRules": [
+    { "id": "windows", "tier": "critical", "category": "system", "reason": "Windows itself. Removing anything here can stop the PC from starting.", "paths": ["%SystemRoot%"] },
+    { "id": "program-files", "tier": "critical", "category": "programFiles", "reason": "Installed programs. Uninstall them from Settings > Apps instead.", "paths": ["%ProgramFiles%", "%ProgramFiles(x86)%", "%ProgramW6432%"] },
+    { "id": "programdata-microsoft", "tier": "critical", "category": "system", "reason": "Shared data that Windows and Microsoft components depend on.", "paths": ["%ProgramData%\\Microsoft"] },
+    { "id": "boot-files", "tier": "critical", "category": "system", "reason": "Paging, hibernation, boot or recovery data managed by Windows.", "paths": ["%SystemDrive%\\pagefile.sys", "%SystemDrive%\\hiberfil.sys", "%SystemDrive%\\swapfile.sys", "%SystemDrive%\\bootmgr", "%SystemDrive%\\Boot", "%SystemDrive%\\EFI", "%SystemDrive%\\Recovery", "%SystemDrive%\\System Volume Information", "%SystemDrive%\\$WinREAgent"] },
+    { "id": "registry-hives", "tier": "critical", "category": "system", "reason": "Your user registry hive.", "paths": ["%USERPROFILE%\\NTUSER.DAT*", "%LOCALAPPDATA%\\Microsoft\\Windows\\UsrClass.dat*"] },
+
+    { "id": "programdata", "tier": "important", "category": "programFiles", "reason": "Data shared by installed programs.", "paths": ["%ProgramData%"] },
+    { "id": "appdata", "tier": "important", "category": "programFiles", "reason": "Settings and data of your installed programs.", "paths": ["%APPDATA%", "%LOCALAPPDATA%", "%USERPROFILE%\\AppData\\LocalLow"] },
+    { "id": "user-docs", "tier": "important", "category": "userDocs", "reason": "Your personal files.", "soft": true, "paths": ["%USERPROFILE%\\Documents", "%USERPROFILE%\\Desktop", "%USERPROFILE%\\Pictures", "%USERPROFILE%\\Videos", "%USERPROFILE%\\Music", "%USERPROFILE%\\OneDrive", "%OneDrive%"] },
+    { "id": "user-downloads", "tier": "important", "category": "userDocs", "reason": "Files you downloaded.", "soft": true, "installersHere": true, "paths": ["%USERPROFILE%\\Downloads"] },
+
+    { "id": "user-temp", "tier": "safe", "category": "temp", "reason": "Temporary files programs left behind.", "contentsOnly": true, "minAgeDays": 1, "paths": ["%TEMP%", "%LOCALAPPDATA%\\Temp"] },
+    { "id": "windows-temp", "tier": "safe", "category": "temp", "reason": "Windows temporary files.", "contentsOnly": true, "minAgeDays": 1, "paths": ["%SystemRoot%\\Temp"] },
+    { "id": "windows-update-cache", "tier": "safe", "category": "caches", "reason": "Windows Update downloads that are already installed. Windows re-downloads what it needs.", "contentsOnly": true, "paths": ["%SystemRoot%\\SoftwareDistribution\\Download"] },
+    { "id": "delivery-optimization", "tier": "safe", "category": "caches", "reason": "Delivery Optimization cache of update pieces.", "contentsOnly": true, "paths": ["%SystemRoot%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache"] },
+    { "id": "chrome-cache", "tier": "safe", "category": "caches", "reason": "Google Chrome cache. Pages reload it as needed.", "contentsOnly": true, "paths": ["%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache", "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache", "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\GPUCache"] },
+    { "id": "edge-cache", "tier": "safe", "category": "caches", "reason": "Microsoft Edge cache. Pages reload it as needed.", "contentsOnly": true, "paths": ["%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache", "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache", "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\GPUCache"] },
+    { "id": "brave-cache", "tier": "safe", "category": "caches", "reason": "Brave cache. Pages reload it as needed.", "contentsOnly": true, "paths": ["%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Cache", "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Code Cache", "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\GPUCache"] },
+    { "id": "firefox-cache", "tier": "safe", "category": "caches", "reason": "Firefox cache. Pages reload it as needed.", "contentsOnly": true, "paths": ["%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2"] },
+    { "id": "thumbnail-cache", "tier": "safe", "category": "caches", "reason": "Explorer thumbnail and icon cache. Windows rebuilds it.", "paths": ["%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db", "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer\\iconcache_*.db"] },
+    { "id": "npm-cache", "tier": "safe", "category": "caches", "reason": "npm download cache. Packages are re-downloaded when needed.", "contentsOnly": true, "paths": ["%LOCALAPPDATA%\\npm-cache", "%APPDATA%\\npm-cache"] },
+    { "id": "pip-cache", "tier": "safe", "category": "caches", "reason": "pip download cache. Packages are re-downloaded when needed.", "contentsOnly": true, "paths": ["%LOCALAPPDATA%\\pip\\cache"] },
+    { "id": "cargo-cache", "tier": "safe", "category": "caches", "reason": "Cargo registry cache. Crates are re-downloaded when needed.", "contentsOnly": true, "paths": ["%USERPROFILE%\\.cargo\\registry\\cache", "%USERPROFILE%\\.cargo\\registry\\src"] },
+    { "id": "nuget-cache", "tier": "safe", "category": "caches", "reason": "NuGet package cache. Packages are restored when needed.", "contentsOnly": true, "paths": ["%USERPROFILE%\\.nuget\\packages", "%LOCALAPPDATA%\\NuGet\\v3-cache"] },
+    { "id": "crash-dumps", "tier": "safe", "category": "crashDumps", "reason": "Crash dumps from programs that already crashed.", "contentsOnly": true, "paths": ["%LOCALAPPDATA%\\CrashDumps", "%SystemRoot%\\Minidump", "%SystemRoot%\\LiveKernelReports"] },
+    { "id": "memory-dump", "tier": "safe", "category": "crashDumps", "reason": "Full memory dump from a past blue screen.", "paths": ["%SystemRoot%\\MEMORY.DMP"] },
+    { "id": "wer-reports", "tier": "safe", "category": "crashDumps", "reason": "Windows Error Reporting archives.", "contentsOnly": true, "paths": ["%ProgramData%\\Microsoft\\Windows\\WER\\ReportArchive", "%ProgramData%\\Microsoft\\Windows\\WER\\ReportQueue", "%ProgramData%\\Microsoft\\Windows\\WER\\Temp", "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportArchive", "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportQueue"] },
+    { "id": "old-windows-logs", "tier": "safe", "category": "logs", "reason": "Old Windows servicing logs.", "contentsOnly": true, "minAgeDays": 30, "paths": ["%SystemRoot%\\Logs\\CBS"] },
+
+    { "id": "recycle-bin", "tier": "safe", "category": "recycleBin", "reason": "Already in the Recycle Bin. Empty it from the Cleanup page.", "managed": true, "paths": ["%SystemDrive%\\$Recycle.Bin"] },
+    { "id": "windows-old", "tier": "review", "category": "system", "reason": "Previous Windows installation. Remove it with Windows Disk Cleanup (Settings page).", "managed": true, "paths": ["%SystemDrive%\\Windows.old"] }
+  ],
+  "devJunk": [
+    { "dir": "node_modules" },
+    { "dir": "__pycache__" },
+    { "dir": ".venv", "markers": [] },
+    { "dir": ".gradle" },
+    { "dir": "target", "markers": ["Cargo.toml"] },
+    { "dir": "build", "markers": ["build.gradle", "build.gradle.kts", "CMakeLists.txt", "package.json", "setup.py"] }
+  ],
+  "extensions": {
+    "media": ["jpg", "jpeg", "png", "gif", "bmp", "webp", "heic", "tif", "tiff", "raw", "cr2", "nef", "psd", "svg", "mp4", "mkv", "mov", "avi", "wmv", "webm", "m4v", "flv", "mp3", "wav", "flac", "aac", "ogg", "m4a", "wma"],
+    "archives": ["zip", "rar", "7z", "tar", "gz", "bz2", "xz", "iso", "cab", "tgz"],
+    "installers": ["exe", "msi", "msix", "msixbundle", "appx"],
+    "userDocs": ["doc", "docx", "xls", "xlsx", "ppt", "pptx", "pdf", "txt", "md", "odt", "ods", "rtf", "csv"],
+    "logs": ["log", "etl"],
+    "crashDumps": ["dmp", "mdmp", "hdmp"]
+  }
+}
