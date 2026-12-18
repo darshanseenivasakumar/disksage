@@ -1,0 +1,36 @@
+name: Report a bug
+description: Report a scan, cleanup, installation or display problem on Windows.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove usernames, private paths and filenames from screenshots or logs.
+        If cleanup behaved unexpectedly, please don't repeat a deletion to reproduce it.
+  - type: input
+    id: environment
+    attributes:
+      label: DiskSage version, download type and Windows version
+      placeholder: v0.1.0, standalone EXE, Windows 11 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Install or launch
+        - Scanning or Dashboard
+        - Explorer or treemap
+        - Cleanup or undo
+        - Duplicates
+        - Settings or scheduled tasks
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened?
+      description: Include the steps, expected result and actual result. For cleanup, mention dry run, Recycle Bin or permanent deletion.
+    validations:
+      required: true
